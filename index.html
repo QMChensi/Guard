@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sentinel Project | Xuzhou No.1 Middle School</title>
+    <meta name="description" content="徐州市第一中学 - 渊穹科技综合联合体 - 哨兵无人车平台展示" />
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;300;400;500;700;900&family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              anstc: {
+                black: '#050505',
+                dark: '#0a0a0a',
+                panel: '#111111',
+                accent: '#3b82f6',
+                purple: '#8b5cf6',
+                danger: '#ef4444',
+                success: '#22c55e',
+                warning: '#eab308'
+              }
+            },
+            fontFamily: {
+              sans: ['"Noto Sans SC"', 'sans-serif'],
+              tech: ['"Orbitron"', 'sans-serif'],
+              mono: ['"Share Tech Mono"', 'monospace'],
+            },
+            animation: {
+              'spin-slow': 'spin 20s linear infinite',
+              'pulse-fast': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'scan': 'scan 3s linear infinite',
+            },
+            keyframes: {
+              scan: {
+                '0%': { transform: 'translateY(-100%)' },
+                '100%': { transform: 'translateY(100%)' },
+              }
+            },
+            backgroundImage: {
+              'grid-pattern': "linear-gradient(to right, #ffffff05 1px, transparent 1px), linear-gradient(to bottom, #ffffff05 1px, transparent 1px)",
+            }
+          }
+        }
+      }
+    </script>
+    
+    <style>
+      body {
+        background-color: #050505;
+        color: #e5e5e5;
+        overflow-x: hidden;
+      }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #0a0a0a; }
+      ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #555; }
+      
+      .neon-glow {
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+      }
+      
+      .tech-border {
+        position: relative;
+        background: rgba(17, 17, 17, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .tech-border::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 10px; height: 10px;
+        border-top: 2px solid #3b82f6;
+        border-left: 2px solid #3b82f6;
+      }
+      .tech-border::after {
+        content: '';
+        position: absolute;
+        bottom: 0; right: 0; width: 10px; height: 10px;
+        border-bottom: 2px solid #3b82f6;
+        border-right: 2px solid #3b82f6;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      // --- 1. ICONS (SVG) ---
+      const Icons = {
+        Cpu: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3"/><path d="M15 1v3"/><path d="M9 20v3"/><path d="M15 20v3"/><path d="M20 9h3"/><path d="M20 14h3"/><path d="M1 9h3"/><path d="M1 14h3"/></svg>,
+        Video: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>,
+        Radio: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>,
+        Target: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>,
+        Navigation: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>,
+        Layers: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>,
+        ArrowRight: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>,
+        ShieldCheck: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>,
+        Settings: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>,
+        Download: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>,
+        Battery: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/></svg>,
+        Wifi: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg>,
+        MapPin: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
+        Zap: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+        Thermometer: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>,
+        Crosshair: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>,
+        Shield: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>,
+        Eye: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>,
+        Box: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>,
+        ChevronRight: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m9 18 6-6-6-6"/></svg>,
+        Play: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="5 3 19 12 5 21 5 3"/></svg>,
+        Pause: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="4" height="16" x="6" y="4"/><rect width="4" height="16" x="14" y="4"/></svg>,
+        Flame: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.1.2-2.2.5-3.3a9 9 0 0 0 2.5 2.8z"/></svg>,
+        AlertTriangle: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>,
+        User: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      };
+
+      // --- 2. CONSTANTS ---
+      const PROJECT_ID = "AETHER-SENTINEL-001";
+      const PROJECT_VERSION = "V1.5";
+      
+      const MODULES = [
+        {
+          id: "marker",
+          name: "标记者 (Marker)",
+          codename: "MODULE-MK1",
+          status: "In Development",
+          icon: Icons.Crosshair,
+          description: "安防核心模块，采用合规改装的标记系统。主要用于对未授权闯入人员进行荧光标记，便于后续安保追踪。",
+          features: [
+            "视觉辅助自动瞄准",
+            "可生物降解荧光水弹",
+            "激光测距仪集成",
+            "远程授权击发保险"
+          ],
+          specs: [
+            { label: "有效射程", value: "15-20m" },
+            { label: "响应速度", value: "< 200ms" },
+            { label: "弹仓容量", value: "500 rds" }
+          ]
+        },
+        {
+          id: "guardian",
+          name: "守护者 (Guardian)",
+          codename: "MODULE-GD2",
+          status: "Concept",
+          icon: Icons.Shield,
+          description: "消防应急响应模块。设计用于快速响应初期火情，通过热成像定位火源并进行初步压制。",
+          features: [
+            "热成像火源识别",
+            "校园消防栓快速接口 (规划)",
+            "车载灭火介质喷射",
+            "耐高温外壳涂层"
+          ],
+          specs: [
+            { label: "热感精度", value: "±0.5°C" },
+            { label: "喷射距离", value: "TBD" },
+            { label: "载液量", value: "TBD" }
+          ]
+        },
+        {
+          id: "skyeye",
+          name: "天眼舱 (SkyEye)",
+          codename: "MODULE-SE3",
+          status: "Alpha",
+          icon: Icons.Eye,
+          description: "车载无人机起降平台。目前使用自研小型机进行编队测试，旨在构建地空一体化立体安防网。",
+          features: [
+            "自动充电触点",
+            "自动开合舱门",
+            "地空数据链路中继",
+            "盲区视野补全"
+          ],
+          specs: [
+            { label: "适配机型", value: "Custom/Mavic" },
+            { label: "起降时间", value: "< 30s" },
+            { label: "通讯频段", value: "2.4G/5.8G" }
+          ]
+        },
+        {
+          id: "logistics",
+          name: "子型号：货运集群",
+          codename: "SUB-LOGISTICS",
+          status: "Concept",
+          icon: Icons.Box,
+          description: "基于通用底盘开发的衍生型号，用于图书馆书籍调配与教务文件自动运输。",
+          features: [
+            "大容量模块化货箱",
+            "室内高精度导航",
+            "集群协同调度",
+            "自动避障"
+          ],
+          specs: [
+            { label: "最大载重", value: "5kg" },
+            { label: "续航里程", value: "10km" },
+            { label: "导航精度", value: "±5cm" }
+          ]
+        }
+      ];
+
+      const ROADMAP = [
+        {
+          phase: "Phase 1",
+          time: "2025 Q1-Q4",
+          title: "原型机验证",
+          goal: "完成底盘移动基础、ROS环境搭建、基础巡航与遥控功能。",
+          status: "current"
+        },
+        {
+          phase: "Phase 2",
+          time: "2026 Q1-Q2",
+          title: "安防模块集成",
+          goal: "集成'标记者'模块，实装人员跟随算法与信标识别系统。",
+          status: "future"
+        },
+        {
+          phase: "Phase 3",
+          time: "2026 Q3",
+          title: "地空联动",
+          goal: "利用工作室技术优势，整合3D点云地图，实现无人机舱联动测试。",
+          status: "future"
+        },
+        {
+          phase: "Phase 4",
+          time: "2027+",
+          title: "集群化与商用",
+          goal: "开发货运子型号，探索校园内的实际场景落地与商业化可能。",
+          status: "future"
+        }
+      ];
+
+      // --- 3. COMPONENTS ---
+
+      // --- Particle Background ---
+      const ParticleBackground = () => {
+        const canvasRef = useRef(null);
+
+        useEffect(() => {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          let width = canvas.width = window.innerWidth;
+          let height = canvas.height = window.innerHeight;
+
+          const particles = [];
+          const particleCount = width < 768 ? 30 : 60;
+
+          for (let i = 0; i < particleCount; i++) {
+            particles.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              vx: (Math.random() - 0.5) * 0.2,
+              vy: (Math.random() - 0.5) * 0.2,
+              size: Math.random() * 2 + 0.5,
+              opacity: Math.random() * 0.5 + 0.1
+            });
+          }
+
+          const handleResize = () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+          };
+
+          window.addEventListener('resize', handleResize);
+
+          const animate = () => {
+            ctx.clearRect(0, 0, width, height);
+            
+            particles.forEach((p) => {
+              p.x += p.vx;
+              p.y += p.vy;
+
+              if (p.x < 0 || p.x > width) p.vx *= -1;
+              if (p.y < 0 || p.y > height) p.vy *= -1;
+
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(59, 130, 246, ${p.opacity})`;
+              ctx.fill();
+
+              // Connections
+              for (let j = 0; j < particles.length; j++) {
+                  const p2 = particles[j];
+                  const dx = p.x - p2.x;
+                  const dy = p.y - p2.y;
+                  const dist = Math.sqrt(dx*dx + dy*dy);
+                  if (dist < 100) {
+                      ctx.beginPath();
+                      ctx.strokeStyle = `rgba(59, 130, 246, ${0.1 * (1 - dist/100)})`;
+                      ctx.moveTo(p.x, p.y);
+                      ctx.lineTo(p2.x, p2.y);
+                      ctx.stroke();
+                  }
+              }
+            });
+            requestAnimationFrame(animate);
+          };
+
+          animate();
+          return () => window.removeEventListener('resize', handleResize);
+        }, []);
+
+        return <canvas ref={canvasRef} className="absolute inset-0 z-0 pointer-events-none" />;
+      };
+
+      // --- Telemetry Panel ---
+      const TelemetryPanel = () => {
+        const [stats, setStats] = useState({
+          battery: 87,
+          cpuTemp: 42,
+          speed: 0,
+          latency: 24,
+          lidarRpm: 600,
+        });
+
+        useEffect(() => {
+          const interval = setInterval(() => {
+            setStats(prev => ({
+              battery: Math.max(0, prev.battery - 0.01),
+              cpuTemp: 40 + Math.random() * 5,
+              speed: Math.random() > 0.7 ? Math.random() * 1.5 : 0,
+              latency: 20 + Math.random() * 15,
+              lidarRpm: 595 + Math.random() * 10,
+            }));
+          }, 1000);
+          return () => clearInterval(interval);
+        }, []);
+
+        return (
+          <div className="bg-anstc-panel/90 backdrop-blur-md border border-anstc-accent/30 p-4 rounded-lg w-full max-w-sm shadow-[0_0_20px_rgba(59,130,246,0.1)]">
+            <div className="flex justify-between items-center border-b border-anstc-accent/20 pb-2 mb-4">
+              <h3 className="font-tech text-anstc-accent flex items-center gap-2 text-sm">
+                <Icons.Radio size={16} className="animate-pulse" />
+                SENTINEL LIVE TELEMETRY
+              </h3>
+              <span className="text-[10px] font-mono text-anstc-success bg-anstc-success/10 px-2 py-0.5 rounded border border-anstc-success/30">ONLINE</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 font-mono text-xs">
+              <div className="flex flex-col gap-1">
+                <span className="text-gray-500 flex items-center gap-1"><Icons.Battery size={12} /> POWER</span>
+                <div className="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                  <div className="h-full bg-anstc-accent transition-all duration-500" style={{ width: `${stats.battery}%` }}></div>
+                </div>
+                <span className="text-white">{stats.battery.toFixed(1)}%</span>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="text-gray-500 flex items-center gap-1"><Icons.Thermometer size={12} /> CORE TEMP</span>
+                <span className="text-white">{stats.cpuTemp.toFixed(1)}°C</span>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="text-gray-500 flex items-center gap-1"><Icons.Wifi size={12} /> LATENCY</span>
+                <span className={stats.latency > 100 ? 'text-anstc-warning' : 'text-anstc-success'}>
+                  {Math.floor(stats.latency)}ms
+                </span>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="text-gray-500 flex items-center gap-1"><Icons.Zap size={12} /> LIDAR</span>
+                <span className="text-white">{Math.floor(stats.lidarRpm)} RPM</span>
+              </div>
+            </div>
+            <div className="mt-4 pt-3 border-t border-white/5 font-mono text-[10px] text-gray-500 flex justify-between items-center">
+              <span className="flex items-center gap-1"><Icons.MapPin size={10} /> LOC: XZ-NO1-MS</span>
+              <span>34.26°N, 117.17°E</span>
+            </div>
+            <div className="mt-3 h-16 overflow-hidden relative">
+               <div className="absolute inset-0 bg-gradient-to-t from-anstc-panel via-transparent to-transparent z-10"></div>
+               <div className="text-[9px] font-mono text-gray-600 opacity-70 leading-relaxed">
+                  <div>[SYS] Jetson Nano: Node initialized</div>
+                  <div>[NAV] SLAM: Map updated (delta: 0.02)</div>
+                  <div>[SENS] IMU calibration... OK</div>
+                  <div>[NET] Heartbeat sent to GroundStation</div>
+                  <div>[SYS] Power management active</div>
+               </div>
+            </div>
+          </div>
+        );
+      };
+
+      // --- Feature Demo Component (New) ---
+      const FeatureDemo = () => {
+        const [mode, setMode] = useState('cruise'); // cruise, follow, security, fire
+        const canvasRef = useRef(null);
+        
+        // Sim State
+        const sentinelPos = useRef({ x: 50, y: 50 });
+        const targetPos = useRef({ x: 150, y: 150 });
+        const targets = useRef([]); // for security mode
+        const firePos = useRef(null);
+        const path = useRef([]);
+        
+        useEffect(() => {
+            // Reset state on mode change
+            if (mode === 'security') {
+                targets.current = Array.from({length: 5}, () => ({
+                    x: Math.random() * 300,
+                    y: Math.random() * 200,
+                    vx: (Math.random() - 0.5) * 1,
+                    vy: (Math.random() - 0.5) * 1,
+                    isFriend: Math.random() > 0.3
+                }));
+            } else {
+                targets.current = [];
+            }
+            if (mode === 'fire') {
+                firePos.current = { x: 250, y: 100 };
+            } else {
+                firePos.current = null;
+            }
+        }, [mode]);
+
+        useEffect(() => {
+            const canvas = canvasRef.current;
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            let animationFrameId;
+            let time = 0;
+
+            const render = () => {
+                time += 0.02;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw Grid
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                for(let i=0; i<canvas.width; i+=40) { ctx.moveTo(i,0); ctx.lineTo(i, canvas.height); }
+                for(let i=0; i<canvas.height; i+=40) { ctx.moveTo(0,i); ctx.lineTo(canvas.width, i); }
+                ctx.stroke();
+
+                // Logic per mode
+                if (mode === 'cruise') {
+                    // Figure 8 path
+                    const cx = 150, cy = 100, rx = 100, ry = 50;
+                    sentinelPos.current.x = cx + Math.sin(time) * rx;
+                    sentinelPos.current.y = cy + Math.sin(time * 2) * ry;
+                    
+                    // Draw Path Trail
+                    ctx.strokeStyle = '#3b82f6';
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    for(let t=0; t<Math.PI*2; t+=0.1) {
+                        ctx.lineTo(cx + Math.sin(t) * rx, cy + Math.sin(t * 2) * ry);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                else if (mode === 'follow') {
+                    // Move target in circle
+                    targetPos.current.x = 150 + Math.cos(time * 0.5) * 80;
+                    targetPos.current.y = 100 + Math.sin(time * 0.5) * 60;
+                    
+                    // Sentinel lerp to target
+                    sentinelPos.current.x += (targetPos.current.x - sentinelPos.current.x - 40) * 0.05;
+                    sentinelPos.current.y += (targetPos.current.y - sentinelPos.current.y) * 0.05;
+
+                    // Draw Target
+                    ctx.fillStyle = '#22c55e';
+                    ctx.beginPath(); ctx.arc(targetPos.current.x, targetPos.current.y, 8, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = 'white'; ctx.font = '10px monospace'; ctx.fillText('STAFF', targetPos.current.x-15, targetPos.current.y-12);
+                }
+                else if (mode === 'security') {
+                    // Move targets
+                    targets.current.forEach(t => {
+                        t.x += t.vx; t.y += t.vy;
+                        if(t.x < 0 || t.x > 300) t.vx *= -1;
+                        if(t.y < 0 || t.y > 200) t.vy *= -1;
+                        
+                        ctx.fillStyle = t.isFriend ? '#22c55e' : '#ef4444';
+                        ctx.beginPath(); ctx.arc(t.x, t.y, 6, 0, Math.PI*2); ctx.fill();
+                        
+                        // Scan line
+                        if (!t.isFriend) {
+                           ctx.strokeStyle = '#ef4444';
+                           ctx.lineWidth = 1;
+                           ctx.beginPath();
+                           ctx.moveTo(sentinelPos.current.x, sentinelPos.current.y);
+                           ctx.lineTo(t.x, t.y);
+                           ctx.stroke();
+                           
+                           // Tag text
+                           ctx.fillStyle = '#ef4444';
+                           ctx.fillText('TARGET', t.x+10, t.y);
+                        }
+                    });
+                    
+                    // Sentinel stays centerish
+                    sentinelPos.current = {x: 150, y: 100};
+                    
+                    // Scan circle
+                    ctx.strokeStyle = 'rgba(59, 130, 246, 0.3)';
+                    ctx.beginPath(); ctx.arc(150, 100, 100, 0, Math.PI*2); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(150, 100); 
+                    ctx.lineTo(150 + Math.cos(time*5)*100, 100 + Math.sin(time*5)*100);
+                    ctx.stroke();
+                }
+                else if (mode === 'fire') {
+                    // Draw Fire
+                    const fx = firePos.current.x, fy = firePos.current.y;
+                    ctx.fillStyle = `rgba(239, 68, 68, ${0.5 + Math.random()*0.5})`;
+                    ctx.beginPath(); ctx.arc(fx, fy, 15, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = '#fff'; ctx.fillText('FIRE!', fx-12, fy-20);
+                    
+                    // Path to fire
+                    sentinelPos.current.x += (fx - sentinelPos.current.x - 30) * 0.05;
+                    sentinelPos.current.y += (fy - sentinelPos.current.y) * 0.05;
+                    
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.setLineDash([5,2]);
+                    ctx.beginPath(); ctx.moveTo(sentinelPos.current.x, sentinelPos.current.y); ctx.lineTo(fx, fy); ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Draw Sentinel
+                ctx.fillStyle = '#3b82f6';
+                ctx.shadowBlur = 10; ctx.shadowColor = '#3b82f6';
+                ctx.beginPath(); ctx.arc(sentinelPos.current.x, sentinelPos.current.y, 10, 0, Math.PI*2); ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                // Sentinel Label
+                ctx.fillStyle = 'white';
+                ctx.font = '10px monospace';
+                ctx.fillText('SENTINEL', sentinelPos.current.x - 20, sentinelPos.current.y + 20);
+
+                animationFrameId = requestAnimationFrame(render);
+            };
+            render();
+            return () => cancelAnimationFrame(animationFrameId);
+        }, [mode]);
+
+        const modes = [
+            { id: 'cruise', icon: Icons.Navigation, label: '自主巡航' },
+            { id: 'follow', icon: Icons.User, label: '智能跟随' },
+            { id: 'security', icon: Icons.Crosshair, label: '信标安防' },
+            { id: 'fire', icon: Icons.Flame, label: '应急响应' },
+        ];
+
+        return (
+            <div className="bg-anstc-panel border border-white/10 rounded-xl overflow-hidden">
+                <div className="flex border-b border-white/10">
+                    {modes.map(m => (
+                        <button 
+                            key={m.id}
+                            onClick={() => setMode(m.id)}
+                            className={`flex-1 p-4 flex items-center justify-center gap-2 text-sm font-bold transition-colors ${mode === m.id ? 'bg-anstc-accent/20 text-white border-b-2 border-anstc-accent' : 'text-gray-500 hover:text-white hover:bg-white/5'}`}
+                        >
+                            <m.icon size={16} /> <span className="hidden md:inline">{m.label}</span>
+                        </button>
+                    ))}
+                </div>
+                <div className="p-4 bg-black/50 relative h-[300px] flex items-center justify-center">
+                    <canvas ref={canvasRef} width={300} height={200} className="border border-white/10 bg-[#0a0a0a] rounded w-full h-full object-contain" />
+                    <div className="absolute top-6 right-6 text-xs font-mono text-anstc-accent animate-pulse">SIMULATION RUNNING</div>
+                </div>
+                <div className="p-4 border-t border-white/10 bg-white/5">
+                    <h4 className="text-white font-bold mb-1 flex items-center gap-2">
+                        {mode === 'cruise' && "全自主路径规划巡航"}
+                        {mode === 'follow' && "UWB/视觉融合人员跟随"}
+                        {mode === 'security' && "RFID信标识别与标记"}
+                        {mode === 'fire' && "红外热成像火源定位"}
+                    </h4>
+                    <p className="text-sm text-gray-400">
+                        {mode === 'cruise' && "基于SLAM建立校园高精度地图，Sentinel可按预设路线全天候自动巡逻，遇到障碍物自动重新规划路径。"}
+                        {mode === 'follow' && "通过识别特定人员佩戴的信号发射器或视觉特征，保持安全距离进行跟随，充当移动装备库。"}
+                        {mode === 'security' && "安保模式下，自动扫描视野内人员。若未检测到授权信标（绿色），系统将判定为可疑目标（红色）并准备标记。"}
+                        {mode === 'fire' && "接收火警信号后，立即中断当前任务，规划最短路径抵达现场，并通过热成像摄像头锁定火源位置。"}
+                    </p>
+                </div>
+            </div>
+        );
+      };
+
+      // --- Tech Architecture Component (New) ---
+      const TechArchitecture = () => {
+        return (
+            <div className="relative p-8 bg-anstc-panel border border-white/10 rounded-xl">
+                 <h3 className="text-xl font-bold font-tech text-white mb-8 text-center">SYSTEM ARCHITECTURE DIAGRAM</h3>
+                 
+                 {/* Diagram Container */}
+                 <div className="flex flex-col gap-6 relative max-w-2xl mx-auto">
+                    
+                    {/* Layer 1: Brain */}
+                    <div className="border border-anstc-accent bg-anstc-accent/10 p-4 rounded-lg relative z-10 tech-border">
+                        <div className="absolute -left-4 top-1/2 -translate-y-1/2 text-xs font-mono text-anstc-accent -rotate-90 hidden md:block">DECISION</div>
+                        <div className="flex items-center gap-4">
+                            <div className="bg-black p-3 rounded border border-anstc-accent/30"><Icons.Cpu className="text-anstc-accent" size={32}/></div>
+                            <div className="flex-1">
+                                <h4 className="text-white font-bold text-lg">Central Processing Unit (大脑)</h4>
+                                <div className="text-sm text-gray-400 font-mono">NVIDIA Jetson Nano 4GB</div>
+                                <div className="flex gap-2 mt-2">
+                                    <span className="px-2 py-0.5 bg-blue-900/50 text-blue-200 text-xs rounded border border-blue-500/30">ROS Noetic</span>
+                                    <span className="px-2 py-0.5 bg-blue-900/50 text-blue-200 text-xs rounded border border-blue-500/30">YOLOv5</span>
+                                    <span className="px-2 py-0.5 bg-blue-900/50 text-blue-200 text-xs rounded border border-blue-500/30">Gmapping/SLAM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Arrow Down */}
+                    <div className="h-8 w-0.5 bg-gradient-to-b from-anstc-accent to-white mx-auto opacity-50"></div>
+
+                    {/* Layer 2: Cerebellum */}
+                    <div className="border border-white/30 bg-white/5 p-4 rounded-lg relative z-10 tech-border">
+                         <div className="absolute -left-4 top-1/2 -translate-y-1/2 text-xs font-mono text-gray-400 -rotate-90 hidden md:block">CONTROL</div>
+                         <div className="flex items-center gap-4">
+                            <div className="bg-black p-3 rounded border border-white/30"><Icons.Settings className="text-white" size={32}/></div>
+                            <div className="flex-1">
+                                <h4 className="text-white font-bold text-lg">Microcontroller (小脑)</h4>
+                                <div className="text-sm text-gray-400 font-mono">Arduino Uno / STM32</div>
+                                <div className="grid grid-cols-2 gap-2 mt-2 text-xs text-gray-300">
+                                    <div className="flex items-center gap-1"><div className="w-1 h-1 bg-green-500 rounded-full"></div> PID Motor Control</div>
+                                    <div className="flex items-center gap-1"><div className="w-1 h-1 bg-green-500 rounded-full"></div> Gimbal Stabilization</div>
+                                    <div className="flex items-center gap-1"><div className="w-1 h-1 bg-green-500 rounded-full"></div> Emergency Stop</div>
+                                    <div className="flex items-center gap-1"><div className="w-1 h-1 bg-green-500 rounded-full"></div> Sensor Fusion</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Arrow Down */}
+                    <div className="h-8 w-0.5 bg-gradient-to-b from-white to-anstc-purple mx-auto opacity-50"></div>
+
+                    {/* Layer 3: Limbs/Sensors */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="border border-anstc-purple/50 bg-anstc-purple/10 p-4 rounded-lg tech-border">
+                            <h5 className="text-anstc-purple font-bold mb-2 flex items-center gap-2"><Icons.Video size={16}/> PERCEPTION</h5>
+                            <ul className="text-xs text-gray-400 space-y-1 font-mono">
+                                <li>• RPLidar A1 (2D Map)</li>
+                                <li>• HD Camera (Vision)</li>
+                                <li>• IMU (Orientation)</li>
+                                <li>• RFID Reader (Beacon)</li>
+                            </ul>
+                        </div>
+                        <div className="border border-anstc-warning/50 bg-anstc-warning/10 p-4 rounded-lg tech-border">
+                            <h5 className="text-anstc-warning font-bold mb-2 flex items-center gap-2"><Icons.Box size={16}/> ACTUATION</h5>
+                            <ul className="text-xs text-gray-400 space-y-1 font-mono">
+                                <li>• DC Encoder Motors x4</li>
+                                <li>• 2-Axis Servo Gimbal</li>
+                                <li>• Module Interface Port</li>
+                                <li>• Warning Lights/Speaker</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                 </div>
+            </div>
+        );
+      };
+
+      // --- Main App ---
+      const App = () => {
+        const [activeModule, setActiveModule] = useState(MODULES[0]);
+
+        return (
+          <div className="min-h-screen bg-anstc-black text-gray-200 overflow-x-hidden selection:bg-anstc-accent selection:text-white">
+            {/* Navigation */}
+            <nav className="fixed top-0 left-0 right-0 z-50 bg-anstc-black/80 backdrop-blur-md border-b border-white/10">
+              <div className="container mx-auto px-6 h-16 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                   <div className="w-10 h-10 bg-blue-600 text-white rounded flex items-center justify-center font-bold font-tech text-xl">A</div>
+                   <div className="flex flex-col">
+                     <span className="font-bold font-tech text-white leading-none tracking-wider text-lg">ANSTC</span>
+                     <span className="text-[10px] font-mono text-anstc-accent leading-none">XUZHOU NO.1 MIDDLE SCHOOL</span>
+                   </div>
+                </div>
+                <div className="hidden md:flex items-center gap-8 font-mono text-xs">
+                  <a href="#overview" className="hover:text-anstc-accent transition-colors">OVERVIEW</a>
+                  <a href="#demo" className="hover:text-anstc-accent transition-colors">DEMO</a>
+                  <a href="#system" className="hover:text-anstc-accent transition-colors">SYSTEM</a>
+                  <a href="#modules" className="hover:text-anstc-accent transition-colors">MODULES</a>
+                  <a href="#roadmap" className="hover:text-anstc-accent transition-colors">ROADMAP</a>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono border border-anstc-accent/30 text-anstc-accent px-2 py-1 rounded bg-anstc-accent/5">
+                    {PROJECT_VERSION}
+                  </span>
+                </div>
+              </div>
+            </nav>
+
+            {/* Hero Section */}
+            <section id="overview" className="relative min-h-screen flex items-center pt-20">
+              <ParticleBackground />
+              
+              <div className="container mx-auto px-6 relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
+                {/* Text Content */}
+                <div className="lg:w-1/2 space-y-6">
+                  <div className="inline-flex items-center gap-2 text-anstc-accent border border-anstc-accent/30 bg-anstc-accent/10 px-3 py-1 rounded-full text-xs font-mono mb-4">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-anstc-accent opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-anstc-accent"></span>
+                    </span>
+                    EST. 2024 · XUZHOU NO.1 MIDDLE SCHOOL
+                  </div>
+                  
+                  <h1 className="text-5xl md:text-7xl font-black font-tech text-white leading-tight">
+                    THE <span className="text-transparent bg-clip-text bg-gradient-to-r from-anstc-accent via-white to-anstc-purple">SENTINEL</span><br/>
+                    PLATFORM
+                  </h1>
+                  
+                  <p className="text-lg text-gray-400 max-w-xl leading-relaxed border-l-2 border-anstc-accent/50 pl-4">
+                    "哨兵" (Sentinel) 是由徐州市第一中学 渊穹科技综合联合体 自主研发的模块化校园安防平台。
+                    它是移动的眼睛、决策的大脑，更是守护校园安全的多功能手臂。
+                  </p>
+
+                  <div className="flex flex-wrap gap-4 pt-4">
+                     <div className="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded">
+                       <Icons.Cpu size={18} className="text-anstc-accent" />
+                       <span className="text-sm font-mono">Edge AI</span>
+                     </div>
+                     <div className="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded">
+                       <Icons.Layers size={18} className="text-anstc-purple" />
+                       <span className="text-sm font-mono">Modular</span>
+                     </div>
+                     <div className="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded">
+                       <Icons.Navigation size={18} className="text-green-400" />
+                       <span className="text-sm font-mono">Autonomous</span>
+                     </div>
+                  </div>
+                </div>
+
+                {/* Visual / Telemetry */}
+                <div className="lg:w-1/2 flex flex-col items-center justify-center relative">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-anstc-accent/20 to-transparent blur-[100px] opacity-40 rounded-full pointer-events-none"></div>
+                  
+                  {/* 3D Representation Placeholder */}
+                  <div className="relative w-80 h-80 md:w-96 md:h-96 border border-anstc-accent/30 rounded-full flex items-center justify-center animate-[spin_30s_linear_infinite] mb-8 neon-glow">
+                     <div className="absolute inset-2 border border-dashed border-white/10 rounded-full"></div>
+                     <div className="absolute inset-12 border border-white/5 rounded-full"></div>
+                     <Icons.Target size={64} className="text-white/20" />
+                     
+                     {/* Satellite dots */}
+                     <div className="absolute top-0 left-1/2 w-2 h-2 bg-anstc-accent rounded-full shadow-[0_0_10px_#3b82f6]"></div>
+                     <div className="absolute bottom-1/4 right-0 w-2 h-2 bg-anstc-purple rounded-full shadow-[0_0_10px_#8b5cf6]"></div>
+                  </div>
+
+                  <div className="absolute bottom-[-40px] right-0 lg:right-12 z-20 w-full max-w-xs">
+                    <TelemetryPanel />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Feature Demo Section */}
+            <section id="demo" className="py-24 bg-anstc-dark border-y border-white/5">
+                <div className="container mx-auto px-6">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl md:text-4xl font-bold font-tech text-white mb-4">CORE CAPABILITIES</h2>
+                        <div className="w-20 h-1 bg-anstc-accent mx-auto mb-4"></div>
+                        <p className="text-gray-400">核心功能模拟演示</p>
+                    </div>
+                    <div className="max-w-4xl mx-auto">
+                        <FeatureDemo />
+                    </div>
+                </div>
+            </section>
+
+            {/* System Architecture */}
+            <section id="system" className="py-24 bg-anstc-black relative overflow-hidden">
+              <div className="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none"></div>
+              <div className="container mx-auto px-6 relative z-10">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div>
+                        <h2 className="text-3xl md:text-4xl font-bold font-tech text-white mb-6">TECHNICAL ARCHITECTURE</h2>
+                        <div className="prose prose-invert text-gray-400 mb-8">
+                            <p className="mb-4">
+                                本平台采用 <span className="text-white font-bold">"大脑-小脑-肢体"</span> 三层架构设计。
+                            </p>
+                            <p className="mb-4">
+                                <strong>上层 (大脑):</strong> 由NVIDIA Jetson Nano负责，运行ROS系统，处理激光雷达SLAM建图、视觉识别等高算力任务。
+                            </p>
+                            <p className="mb-4">
+                                <strong>中层 (小脑):</strong> 由Arduino/STM32负责，执行实时PID电机控制、云台姿态解算及底层安全逻辑。
+                            </p>
+                            <p>
+                                <strong>下层 (肢体):</strong> 包含各类型传感器与执行机构，并通过标准化接口连接"标记者"、"天眼"等功能模块。
+                            </p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="p-4 bg-white/5 rounded border border-white/10">
+                                <h4 className="text-white font-bold mb-1">分层决策</h4>
+                                <p className="text-xs text-gray-500">AI智能与实时控制分离，确保系统鲁棒性。</p>
+                            </div>
+                            <div className="p-4 bg-white/5 rounded border border-white/10">
+                                <h4 className="text-white font-bold mb-1">模块化接口</h4>
+                                <p className="text-xs text-gray-500">支持安防、消防、物流等模块快速插拔。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <TechArchitecture />
+                    </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Modular System Showcase */}
+            <section id="modules" className="py-24 bg-anstc-dark border-t border-white/5">
+              <div className="container mx-auto px-6">
+                 <div className="flex flex-col md:flex-row gap-12">
+                    {/* Left: Selector */}
+                    <div className="md:w-1/3">
+                       <h2 className="text-3xl font-bold font-tech text-white mb-8">MISSION MODULES</h2>
+                       <div className="flex flex-col gap-4">
+                          {MODULES.map((mod) => (
+                            <button 
+                              key={mod.id}
+                              onClick={() => setActiveModule(mod)}
+                              className={`text-left p-4 rounded border transition-all duration-300 group relative overflow-hidden ${activeModule.id === mod.id ? 'bg-anstc-accent/10 border-anstc-accent' : 'bg-white/5 border-white/5 hover:border-white/20'}`}
+                            >
+                               <div className="flex justify-between items-center relative z-10">
+                                  <div>
+                                    <div className={`text-xs font-mono mb-1 ${activeModule.id === mod.id ? 'text-anstc-accent' : 'text-gray-500'}`}>{mod.codename}</div>
+                                    <div className={`font-bold ${activeModule.id === mod.id ? 'text-white' : 'text-gray-400'}`}>{mod.name}</div>
+                                  </div>
+                                  <mod.icon size={20} className={activeModule.id === mod.id ? 'text-anstc-accent' : 'text-gray-600'} />
+                               </div>
+                               {/* Status Indicator */}
+                               <div className={`absolute bottom-0 left-0 h-1 transition-all duration-300 ${activeModule.id === mod.id ? 'w-full bg-anstc-accent' : 'w-0 bg-gray-600'}`}></div>
+                            </button>
+                          ))}
+                       </div>
+                    </div>
+
+                    {/* Right: Display */}
+                    <div className="md:w-2/3">
+                       <div className="h-full bg-anstc-panel border border-white/10 rounded-xl p-8 relative overflow-hidden">
+                          {/* Background Tech Elements */}
+                          <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                             <activeModule.icon size={200} />
+                          </div>
+                          
+                          <div className="relative z-10">
+                             <div className="flex items-center gap-4 mb-6">
+                                <h3 className="text-3xl font-bold font-tech text-white">{activeModule.name}</h3>
+                                <span className={`px-3 py-1 text-xs font-mono rounded border ${
+                                  activeModule.status === 'Operational' ? 'border-green-500 text-green-500 bg-green-500/10' :
+                                  activeModule.status === 'Alpha' ? 'border-anstc-warning text-anstc-warning bg-anstc-warning/10' :
+                                  'border-gray-500 text-gray-500 bg-gray-500/10'
+                                }`}>
+                                  {activeModule.status}
+                                </span>
+                             </div>
+
+                             <p className="text-gray-300 text-lg leading-relaxed mb-8">
+                                {activeModule.description}
+                             </p>
+
+                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                                <div>
+                                   <h4 className="font-bold text-white mb-4 border-b border-white/10 pb-2">KEY FEATURES</h4>
+                                   <ul className="space-y-3">
+                                      {activeModule.features.map((feat, i) => (
+                                        <li key={i} className="flex items-center gap-2 text-sm text-gray-400">
+                                          <Icons.ChevronRight size={14} className="text-anstc-accent" /> {feat}
+                                        </li>
+                                      ))}
+                                   </ul>
+                                </div>
+                                <div>
+                                   <h4 className="font-bold text-white mb-4 border-b border-white/10 pb-2">SPECIFICATIONS</h4>
+                                   <div className="space-y-3 font-mono text-sm">
+                                      {activeModule.specs.map((spec, i) => (
+                                        <div key={i} className="flex justify-between">
+                                          <span className="text-gray-500">{spec.label}</span>
+                                          <span className="text-white">{spec.value}</span>
+                                        </div>
+                                      ))}
+                                   </div>
+                                </div>
+                             </div>
+                             
+                             <div className="bg-blue-900/20 border border-blue-500/20 p-4 rounded flex items-start gap-3">
+                                <Icons.ShieldCheck size={20} className="text-blue-400 mt-1 shrink-0" />
+                                <p className="text-xs text-blue-200">
+                                   <strong>安全合规提示：</strong> 所有涉及发射机构的模块均经过严格功率限制与安全测试，且仅在受控环境下运行。安防模式下需配合RFID信标识别，确保零误伤风险。
+                                </p>
+                             </div>
+                          </div>
+                       </div>
+                    </div>
+                 </div>
+              </div>
+            </section>
+
+            {/* Roadmap */}
+            <section id="roadmap" className="py-24 bg-anstc-black relative">
+              <div className="container mx-auto px-6">
+                <div className="flex flex-col md:flex-row justify-between items-end mb-16">
+                     <div>
+                        <h2 className="text-3xl md:text-4xl font-bold font-tech text-white mb-4">ROADMAP & VISION</h2>
+                        <div className="w-20 h-1 bg-anstc-accent mb-4"></div>
+                        <p className="text-gray-400">项目开发路线图与未来展望</p>
+                     </div>
+                     <div className="hidden md:block">
+                        <div className="flex items-center gap-4 text-xs font-mono text-gray-500 border border-white/10 px-4 py-2 rounded">
+                            <span><span className="text-green-500">●</span> COMPLETED</span>
+                            <span><span className="text-blue-500">●</span> CURRENT</span>
+                            <span><span className="text-gray-500">●</span> PLANNED</span>
+                        </div>
+                     </div>
+                </div>
+
+                {/* Core Advantages Badges */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+                     <div className="p-6 bg-gradient-to-br from-white/5 to-transparent border border-white/10 rounded-lg">
+                        <Icons.Layers className="text-blue-400 mb-3" size={32} />
+                        <h4 className="text-white font-bold mb-2">真正的模块化</h4>
+                        <p className="text-xs text-gray-400 leading-relaxed">不仅是软件，硬件同样"即插即用"，极大扩展了应用场景与生命周期。</p>
+                     </div>
+                     <div className="p-6 bg-gradient-to-br from-white/5 to-transparent border border-white/10 rounded-lg">
+                        <Icons.Cpu className="text-purple-400 mb-3" size={32} />
+                        <h4 className="text-white font-bold mb-2">分层决策系统</h4>
+                        <p className="text-xs text-gray-400 leading-relaxed">兼顾了AI的智能与单片机的实时可靠性，系统鲁棒性极强。</p>
+                     </div>
+                     <div className="p-6 bg-gradient-to-br from-white/5 to-transparent border border-white/10 rounded-lg">
+                        <Icons.Navigation className="text-green-400 mb-3" size={32} />
+                        <h4 className="text-white font-bold mb-2">空地一体化协同</h4>
+                        <p className="text-xs text-gray-400 leading-relaxed">无人车与无人机的联动，解决了单一地面机器人视野受限的痛点。</p>
+                     </div>
+                </div>
+                
+                <div className="relative max-w-4xl mx-auto">
+                   {/* Center Line */}
+                   <div className="absolute left-[15px] md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-anstc-accent via-anstc-purple to-transparent opacity-30"></div>
+
+                   <div className="space-y-12">
+                     {ROADMAP.map((item, idx) => {
+                       const isLeft = idx % 2 === 0;
+                       const isFuture = item.status === 'future';
+                       return (
+                         <div key={idx} className={`relative flex flex-col md:flex-row ${isLeft ? 'md:flex-row-reverse' : ''} items-center md:items-start`}>
+                            {/* Timeline Dot */}
+                            <div className={`absolute left-[6px] md:left-1/2 top-0 w-5 h-5 rounded-full border-4 border-anstc-black transform md:-translate-x-1/2 z-10 ${
+                              item.status === 'completed' ? 'bg-green-500' :
+                              item.status === 'current' ? 'bg-anstc-accent animate-pulse' :
+                              'bg-gray-700'
+                            }`}></div>
+
+                            {/* Content Spacer */}
+                            <div className="md:w-1/2"></div>
+                            
+                            {/* Card */}
+                            <div className={`md:w-1/2 pl-12 md:pl-0 ${isLeft ? 'md:pr-12 md:text-right' : 'md:pl-12 text-left'}`}>
+                               <div className={`p-6 border rounded transition-colors group relative overflow-hidden ${isFuture ? 'bg-white/5 border-white/5 border-dashed' : 'bg-anstc-panel border-white/10 hover:border-anstc-accent/30'}`}>
+                                  {isFuture && <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-20 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm"><span className="text-xs font-mono border border-white/30 px-3 py-1 rounded bg-black/60">开发中 · 敬请期待</span></div>}
+                                  
+                                  <div className={`text-xs font-mono font-bold mb-1 ${
+                                      item.status === 'current' ? 'text-anstc-accent' : 'text-gray-500'
+                                  }`}>{item.phase} | {item.time}</div>
+                                  <h3 className="text-xl font-bold text-white mb-3 group-hover:text-anstc-accent transition-colors">{item.title}</h3>
+                                  <p className="text-sm text-gray-400 leading-relaxed">{item.goal}</p>
+                               </div>
+                            </div>
+                         </div>
+                       );
+                     })}
+                   </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Footer */}
+            <footer className="bg-black border-t border-white/10 py-12">
+              <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div className="text-center md:text-left">
+                  <h3 className="font-tech font-bold text-white text-lg">ANSTC | SENTINEL PROJECT</h3>
+                  <p className="text-xs text-gray-500 font-mono mt-2">
+                    徐州市第一中学 - 渊穹科技综合联合体<br/>
+                    工程机械构建部 & AI与信息技术部 联合出品
+                  </p>
+                </div>
+                <div className="flex gap-4">
+                   <button className="flex items-center gap-2 px-4 py-2 border border-white/10 rounded hover:bg-white/5 hover:border-white/30 transition-all text-xs font-mono text-gray-300">
+                     <Icons.Download size={14} /> 下载技术白皮书 (V1.5 Draft)
+                   </button>
+                </div>
+              </div>
+              <div className="text-center mt-8 text-[10px] text-gray-700 font-mono">
+                 &copy; 2025 AETHER NEXUS SCIENCE & TECHNOLOGY CORP. ALL RIGHTS RESERVED.
+              </div>
+            </footer>
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
